@@ -17,7 +17,8 @@ mood cost), **Q7** (a dead player drops held items on their tile and spectates u
 (the extraction race of the story canon's §10, rung three: the first carrier to bring the objective to root
 D1's `<` wins, and the session ends for everyone) and **Q9** (mercy per player, E06). The content is briefed
 from the canon (§10's four habits; §9-J if Q7 takes the resurrection alternative) and the design doc's
-answers (D08), never guessed ahead. It waits for the owner's mimic sign-off (**Multiplayer Q1**).
+answers (D08), never guessed ahead. It waits for the owner's mimic sign-off (**Multiplayer Q1**),
+through its deps (E07 holds the open decision **Mimic sign-off**).
 
 ## Tests
 New unit tests in `src/tests/main.rs` driving two or three players through frames (E08), and `--sim-mp`

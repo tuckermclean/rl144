@@ -10,7 +10,8 @@
 **Resolves:** #34
 
 ## Purpose
-One player is baked into `Game` (`src/game.rs:482`): `px`, `py`, `hp`, `maxhp`, `atk`, `light`, `held`,
+One player is baked into `Game` (`struct Game` at `src/game.rs:482` at 4d856ed, `px` at `:496`): `px`,
+`py`, `hp`, `maxhp`, `atk`, `light`, `held`,
 `has_objective`, `kills`, `spared`, `mood_sum`, `mood_count`, `dead`, `won`, `seen`, `vis` and `msgs` are
 scalar fields, and so is the per-run `flavor_rng`. Online multiplayer (D08) needs each of them per player.
 This node moves them, with the presentation-only per-player fields of the exclusion set (`killer`, `facing`,
@@ -33,7 +34,9 @@ assertions and behaviour kept). The red target is
    indexed by a player id (explicit-width integer), and every engine read and write of those fields going
    through the acting or viewed player.
 2. `src/game.rs`: the acting half of `apply_input` takes the acting player's id; `apply_input(b)` acts as
-   player 0, then runs `monsters_act()` and `compute_fov()` as today.
+   player 0, then runs `monsters_act()` and `compute_fov()` as today. Until the tick entry point (E08)
+   brings the nearest-player rule, `monsters_act()` targets player 0 only: a monster chases and attacks
+   player 0, and a second player is never its target.
 3. `src/game.rs`: a core function that adds a player, placed at player 0's start position on player 0's
    level (the join rule of Q11 is E08's), up to the player cap of Q5 (a constant here; E08 makes it a
    `BalanceDef` dial).

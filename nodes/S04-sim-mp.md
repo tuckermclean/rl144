@@ -15,7 +15,8 @@ instrument before it gets a transport: `--sim-mp` runs K bots, each on one of th
 (E08), in process, with no socket and no window. It checks the two properties the network depends on:
 two runs of one seed hash alike, and the session log the run records (S03) replays to the same hash. It
 sets no balance band for multiplayer play (out of issue #34's scope). It waits for the owner's mimic
-sign-off (**Multiplayer Q1**).
+sign-off (**Multiplayer Q1**),
+through its deps (E07 holds the open decision **Mimic sign-off**).
 
 ## Tests
 A unit test in `src/tests/main.rs` over a few seeds, and the `--sim-mp` target in the gate. The red target

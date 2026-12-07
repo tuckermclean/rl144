@@ -9,14 +9,15 @@
 **Resolves:** #34
 
 ## Purpose
-`apply_input(u8)` (`src/game.rs:4482`) has no player and no clock: its turn is "player acts,
+`apply_input(u8)` (`src/game.rs:4482` at 4d856ed) has no player and no clock: its turn is "player acts,
 `monsters_act()`, `compute_fov()`". Real-time multiplayer (D08; **Multiplayer Q2**'s default: server-clocked
 ticks, a late input lands in the next tick, a missing input is no action) needs a tick entry point that
 takes one tick's frame: the join and leave events and the `(player id, input byte)` entries the server
 stamped into that tick. It resolves them in player-id order, runs monsters on their own cadence on every
 live level, and computes each player's FOV. The shared run streams (`combat`, `ai`, `parley`) are drawn in
 player-id order within a tick; the flavor streams and logs are per player (E05). `apply_input` stays the
-frozen single-player path, unchanged. It waits for the owner's mimic sign-off (**Multiplayer Q1**).
+frozen single-player path, unchanged. It waits for the owner's mimic sign-off (**Multiplayer Q1**),
+through its deps (E07 holds the open decision **Mimic sign-off**).
 
 ## Tests
 New unit tests in `src/tests/main.rs` that build frames by hand and step them. The red target is
@@ -46,7 +47,7 @@ New unit tests in `src/tests/main.rs` that build frames by hand and step them. T
 - **E08-AC-2** — The cadence dials hold: a player's second entry inside their action interval is ignored, and monsters act only on ticks their interval falls on, on every live level. *Verify:* unit test `tick_entry_cadence` in `src/tests/main.rs`.
 - **E08-AC-3** — Light burns per player action and not per tick: a run of empty ticks leaves every player's light unchanged, and one action burns what the same action burns through `apply_input`. *Verify:* unit test `tick_entry_light_per_action` in `src/tests/main.rs`.
 - **E08-AC-4** — A monster with several players on its level targets the nearest one, ties to the lowest id. *Verify:* unit test `tick_entry_monster_target` in `src/tests/main.rs`.
-- **E08-AC-5** — Determinism: the same seed and the same frames give the same `state_hash` on two runs, and the shared run streams draw in player-id order (swapping two players' ids swaps their outcomes, not the streams' order). *Verify:* unit test `tick_entry_deterministic` in `src/tests/main.rs`.
+- **E08-AC-5** — Determinism: the same seed and the same frames give the same `state_hash` on two runs, and the shared run streams draw in player-id order. The test puts players 0 and 1 each next to a monster and has both bump-attack in one tick, listing player 1's entry first in the frame; from a clone of `combat_rng` taken before the tick it computes the damage of the stream's first draw and of its second, and asserts that player 0's monster lost the first and player 1's the second. It then swaps which of the two positions each id holds and asserts again that id 0's attack took the first draw. *Verify:* unit test `tick_entry_deterministic` in `src/tests/main.rs`.
 - **E08-AC-6** — After each tick every player's FOV is current for their own position and level. *Verify:* unit test `tick_entry_fov_per_player` in `src/tests/main.rs`.
 - **E08-AC-7** — A join adds a player on overworld screen 1, a join past the cap is ignored, and a player who left takes no further action. *Verify:* unit test `tick_entry_join_and_leave` in `src/tests/main.rs`.
 - **E08-AC-8** — `apply_input` and single-player are unchanged: the gate passes with no map golden, frame golden, band file or `tests/fixtures/ref.sav` changed, `--replay tests/fixtures/ref.sav` prints the same hash before and after, and `SAVE_VERSION` stays 11. *Verify:* the CI run (B04) on the PR's head commit, `git diff --stat origin/main...HEAD -- tests/golden tests/*-band.json tests/fixtures` (empty) and both `--replay` outputs, recorded in the PR.

@@ -15,7 +15,8 @@ others are parked in `saved` (`LevelState`) and `worlds`. Players on different d
 worlds, need each of their levels live at once. This node holds a live level for every (world, depth) a
 player stands on, has each player act against their own level, and parks a level as today once no player
 is on it. With one player it is exactly today's behaviour. It waits for the owner's mimic sign-off
-(**Multiplayer Q1**).
+(**Multiplayer Q1**): the open decision **Mimic sign-off** is in its `decisions`, and an answer to Q1
+recorded in the design doc does not settle it.
 
 ## Tests
 New unit tests in `src/tests/main.rs` with two players, driven through E05's acting function (stairs, a

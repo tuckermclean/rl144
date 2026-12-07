@@ -27,12 +27,16 @@ acting function of E05. The frozen tests that read the moved fields change as th
 1. `src/game.rs`: each mercy field of `Monster` is held per carrier (player id), read and written for the
    acting player; `receptivity()`, `resolve_awe`, `monsters_act_and_resolve_awe`, the dividend and the
    set-down-for-regard guard read the entry of the player concerned.
-2. `src/game.rs`: a monster's attack and yield decisions toward a player read that player's entry.
+2. `src/game.rs`: a monster's decisions toward a player read that player's entry: the swap of places on a
+   bump of a calm monster (`Game::try_move_player`; the `calm` doc comment, `src/game.rs:288-289` at
+   4d856ed) reads the bumping player's entry, and `monsters_act()`'s attack reads its target's entry.
+   Until E08 brings the nearest-player rule, `monsters_act()` targets player 0 only (E05), so a monster
+   strikes only player 0.
 3. `src/save.rs`: `state_hash` covers each carrier's entries; a one-player game hashes as today.
 
 ## Gate
 - **E06-AC-1** — Each mercy field Purpose names is held per carrier: a monster becalmed by player 0 has player 1's entry untouched (not calm, regard unchanged). *Verify:* unit test `carrier_identity_becalm_is_per_player` in `src/tests/main.rs`.
-- **E06-AC-2** — A monster's behaviour toward a player reads that player's entry: a monster calm toward player 0 yields on player 0's bump and not on player 1's, and a monster struck by player 1 is marked struck for player 1 only. *Verify:* unit test `carrier_identity_behaviour_reads_the_carrier` in `src/tests/main.rs`.
+- **E06-AC-2** — A monster's behaviour toward a player reads that player's entry: a monster calm toward player 0 swaps places with player 0 on player 0's bump, and player 1's bump attacks it; a monster calm toward player 1 only still attacks player 0, its target (E05); and a monster that strikes player 0 is marked as having struck player 0 only (`struck_player` for player 1 stays false). *Verify:* unit test `carrier_identity_behaviour_reads_the_carrier` in `src/tests/main.rs`.
 - **E06-AC-3** — `state_hash` covers every carrier's entries, and a one-player game hashes as today: `--replay tests/fixtures/ref.sav` prints the same hash before and after. *Verify:* unit test `carrier_identity_state_hash_covers_every_carrier` in `src/tests/main.rs`, and both `--replay` outputs recorded in the PR.
 - **E06-AC-4** — Single-player is byte-identical: the gate passes (the four `--sim` bands and `--sim-flip` included) with no map golden, frame golden, band file or `tests/fixtures/ref.sav` changed, and `SAVE_VERSION` stays 11. *Verify:* the CI run (B04) on the PR's head commit and `git diff --stat origin/main...HEAD -- tests/golden tests/*-band.json tests/fixtures` (empty), recorded in the PR.
 - **E06-AC-5** — The frozen tests change only as the owner's answer to Multiplayer Q12 allows: the sorted `cargo test -- --list` output is the same before and after on both builds, apart from the added `carrier_identity_*` tests, and the recorded diff of the existing tests changes access paths only. *Verify:* the lists, their `diff`s and the test diff, recorded in the PR.

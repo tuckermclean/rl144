@@ -77,12 +77,15 @@ Planned, in this order (owner, answer Q2 for items 1 and 3; item 2's place is an
    a node yet: their nodes are planned after the mimic sign-off, from the canon's own §9 entries.
 4. Online multiplayer (issue #34), beside item 3 and never blocking it: the design doc and sign-off package
    first (D08); then the behaviour-neutral nodes, player extraction (E05), carrier identity (E06) and
-   per-viewer presentation (P05); then, after the mimic sign-off, live levels (E07), the tick entry point
-   (E08), the session log (S03), the `--sim-mp` gate (S04), the session rules (C03), the transport (P06)
-   and join, reconnect and desync (P07). This order is the default of open decision **Multiplayer Q1**.
-   Every one of them keeps single-player byte-identical: map and frame goldens, the four band files,
-   `--sim-flip`, `xhash` and `tests/fixtures/ref.sav` do not move, `RL14` and `SAVE_VERSION` stay as they
-   are, and no worldgen channel is touched, so none of them is a MAJOR.
+   per-viewer presentation (P05); then, after the mimic sign-off (open decision **Mimic sign-off**, in
+   E07's `decisions`), live levels (E07), the tick entry point (E08), the session log (S03), the `--sim-mp`
+   gate (S04), the session rules (C03), the transport (P06) and join, reconnect and desync (P07). This order
+   is the default of open decision **Multiplayer Q1**. Every one of them keeps single-player
+   byte-identical: map and frame goldens, the four band files, `--sim-flip`, `xhash` and
+   `tests/fixtures/ref.sav` do not move, `RL14` and `SAVE_VERSION` stay as they are, and no worldgen channel
+   is touched, so none of them is a MAJOR. `SAVE_VERSION` stays 11 although E05 to E08 change the shape of
+   the hashed state, because a save is a one-player game: the bytes `state_hash` reads for it do not change,
+   so an old binary replays a new save identically; the session log (S03) is a format of its own.
 
 ## Architecture
 One binary crate (`Cargo.toml`, edition 2021, `rust-version = "1.75"`). `src/rng.rs` holds the frozen hash
@@ -103,8 +106,8 @@ and the nodes. The imported nodes (`status: imported`) own the files that existe
 what the code did then: E01 to E04 the engine core, C01 and C02 the cartridge, S01 and S02 save and
 headless, P01 to P03 the presentation, M01 to M04 `src/main.rs` and `tests/`, B01 to B03 the build files
 and `CLAUDE.md`, D01 to D07 the docs. Work on their code is a new planned node that depends on them. The
-planned nodes are the work queue: the multiplayer nodes (State, item 4); B04, M05 and P04 are merged. New work comes from issues,
-which triage turns into planned nodes.
+planned nodes are the work queue: the multiplayer nodes (State, item 4); B04, M05 and P04 are merged. New
+work comes from issues, which triage turns into planned nodes.
 
 ## Node spec template
 A node spec `nodes/<ID>-<name>.md` has the headings Purpose, Tests, Changes, Gate and Risks, a header row
@@ -154,35 +157,53 @@ built; a node that moves a band names the band files it re-baselines and carries
 - **Gate run time and CI evidence**: the whole gate takes about 35 minutes and there is no CI yet. Default:
   once the CI node (B04) lands, CI runs the gate on every PR and a session runs the quick gate locally; until then
   a node's PR records a local run of the gate command on its head commit as its evidence.
+- **Mimic sign-off** (node E07's decision): the owner's playtest sign-off on the mimic, the road-to-1.0 gate
+  (`CLAUDE.md`, "Immediate next action"; State, item 3) after which cast batch two is briefed. It has no
+  default, and an answer to **Multiplayer Q1** recorded in the design doc (D08) does not settle it: it is
+  settled only when the owner records the sign-off here, with its date and where it was given, in a spec PR.
+  E07 lists it in its `decisions`, and every multiplayer node after E07 (E08, S03, S04, C03, P06, P07) waits
+  on it through its deps.
 - **Online multiplayer sign-off package** (issue #34): the owner's open questions, one package of
   recommendations with defaults. The design doc (D08) records the owner's answers; each multiplayer node
   names in its `decisions` the questions its criteria rest on, and its criteria state the defaults: an answer
   that differs from a default is a spec PR on the nodes it touches before they are built.
-  - **Multiplayer Q1: order against road-to-1.0.** Default: the design doc now; E05, E06 and P05 (behaviour-
-    neutral) may be built alongside the cast work; E07 and every node after it waits for the owner's mimic
-    sign-off (State) and never blocks a road-to-1.0 node.
-  - **Multiplayer Q2: meaning of "real time".** Default: server-clocked ticks; a late input lands in the next
-    tick and a missing input is no action. Rejected: a turn barrier where the world waits for every player.
-  - **Multiplayer Q3: cadence.** Default, as dials on `BalanceDef`: 10 ticks a second, a player acts at most
-    once every 2 ticks, monsters act once every 3.
-  - **Multiplayer Q4: the light clock.** Default: light burns per player action, as today; idle ticks are
-    free, so the solver's turn budget and `START_LIGHT` keep their meaning. Alternative: burn per tick, which
-    needs a new derivation.
-  - **Multiplayer Q5: player cap.** Default: 4.
-  - **Multiplayer Q6: player versus player.** Default: players block each other; a bump is an attack with the
-    existing combat math and the full violence tax and mood cost. Alternative: no player damage, a bump swaps
-    places.
-  - **Multiplayer Q7: death.** Default: a dead player drops held items on their tile and spectates until the
-    session ends. Alternative: re-entry from the overworld, per canon §9-J's resurrection.
-  - **Multiplayer Q8: win.** Default: the extraction race of canon §10, rung three: the first carrier to
-    bring the objective to root D1's `<` wins, and the session ends for everyone.
-  - **Multiplayer Q9: mercy scope.** Default: every mercy field is keyed by player, so a monster becalmed by
-    one player is not becalmed toward another; a story brief settles it before the session rules (C03).
-  - **Multiplayer Q10: transport and server.** Default: TCP through `std::net` with no-delay set; the server
-    is a `--serve` mode of the `net` build of this crate, with its own size checkpoint outside the floppy
-    budget.
-  - **Multiplayer Q11: joining.** Default: a player may join at any time by replaying the session log, and
-    enters on overworld screen 1.
+  Q1 to Q11 are issue #34's open decisions, word for word, each after its decision name; a *Triage note*
+  under a question is triage's, not the issue's.
+  - **Multiplayer Q1**: **Q1. Order against road-to-1.0.** Default: the design doc now. The behaviour-neutral
+    nodes (player extraction, carrier identity, per-viewer presentation) may be built alongside the cast
+    work. Everything from the tick entry point on waits for the mimic sign-off and never blocks a
+    road-to-1.0 node.
+    - *Triage note:* the graph places live levels (E07) before the tick entry point (E08), so that the tick
+      can run monsters on every live level; E07 is not one of the behaviour-neutral nodes, so it waits for
+      the mimic sign-off with the nodes after it. The wait is the separate open decision **Mimic sign-off**,
+      in E07's `decisions`; the nodes after E07 inherit it through their deps.
+  - **Multiplayer Q2**: **Q2. Meaning of "real time".** Default: server-clocked ticks as above. Rejected: a
+    turn barrier where the world waits for every player.
+    - *Triage note:* "as above" is issue #34's model: the server owns a tick counter at a fixed rate and
+      stamps each input into the current tick; an input that arrives late lands in the next tick, and a
+      missing input means no action this tick.
+  - **Multiplayer Q3**: **Q3. Cadence.** Starting values, as dials on `BalanceDef`: 10 ticks a second, a
+    player may act once every 2 ticks, monsters act once every 3.
+  - **Multiplayer Q4**: **Q4. The light clock.** Default: light burns per player action, as today, and idle
+    ticks are free. This keeps the solver's turn budget and `START_LIGHT` meaningful, and other players
+    supply the time pressure. Alternative: burn per tick, which needs a new derivation.
+  - **Multiplayer Q5**: **Q5. Player cap.** Default: 4.
+  - **Multiplayer Q6**: **Q6. Player versus player.** Default: players block each other; a bump is an attack
+    with the existing combat math and the full violence tax and mood cost. Alternative: no player damage, a
+    bump swaps places.
+  - **Multiplayer Q7**: **Q7. Death.** Default: a dead player drops held items on their tile and spectates
+    until the session ends. Alternative: re-entry from the overworld, per canon section 9-J's resurrection.
+  - **Multiplayer Q8**: **Q8. Win.** Default: the extraction race of canon section 10, rung three. The first
+    carrier to bring the objective to root D1's `<` wins and the session ends for everyone.
+  - **Multiplayer Q9**: **Q9. Mercy scope.** Default: every mercy field is keyed by player, so a monster
+    becalmed by one player is not becalmed toward another. Needs a story brief before the session-rules
+    node.
+    - *Triage note:* the session-rules node is C03.
+  - **Multiplayer Q10**: **Q10. Transport and server.** Default: TCP through `std::net` with no-delay set.
+    The server is a `--serve` mode of the `net` build of this crate, with its own size checkpoint outside
+    the floppy budget.
+  - **Multiplayer Q11**: **Q11. Joining.** Default: a player may join at any time by replaying the session
+    log, and enters on overworld screen 1.
   - **Multiplayer Q12: frozen tests and moved state** (raised by triage, not in issue #34): the unit tests
     the imported criteria name read the state E05, E06 and E07 move (`g.px`, `g.hp`, `g.monsters`, a
     monster's `calm` or `regard`, ...), so moving it breaks their compilation, and changing a frozen test

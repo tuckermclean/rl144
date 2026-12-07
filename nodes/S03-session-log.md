@@ -13,7 +13,8 @@ A save is one input stream (`RL14` | version | seed | input bytes, `src/save.rs:
 rebuilds a single-player run from it. A shared session is a seed plus per-tick frames with join and leave
 events (E08), so it needs its own format. The session log is what a late joiner replays to catch up (P07),
 what the server keeps as the session's result, and what `--replay` and `make xhash` check. `RL14` and
-`SAVE_VERSION` are untouched. It waits for the owner's mimic sign-off (**Multiplayer Q1**).
+`SAVE_VERSION` are untouched. It waits for the owner's mimic sign-off (**Multiplayer Q1**),
+through its deps (E07 holds the open decision **Mimic sign-off**).
 
 ## Tests
 New unit tests in `src/tests/main.rs` (round trip, replay equals live), a session fixture in
