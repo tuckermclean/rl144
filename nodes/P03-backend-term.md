@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | E01, E02, E04, C02, S01, S02, P01 | M01, M02, M05, P04 | M |
+| done | E01, E02, E04, C02, S01, S02, P01 | E05, E07, M01, M02, M05, P04, P05, P06 | M |
 
 **Owns:** `src/backend_term.rs`, the ANSI terminal backend (the `backend-term` feature) and `--render-frame`.
 

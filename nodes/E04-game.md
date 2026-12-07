@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | E01, E02, E03 | C01, M01, P01, P02, P03, S01, S02 | L |
+| done | E01, E02, E03 | C01, C03, E05, E06, E07, E08, M01, P01, P02, P03, S01, S02 | L |
 
 **Owns:** `src/game.rs`, the engine core.
 
