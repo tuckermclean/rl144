@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | B02 | S |
+| done | none | B02, P06 | S |
 
 **Owns:** `Cargo.toml` and `.gitignore`, the crate manifest (package, MSRV, the two optional dependencies, the backend features, the size-tuned release profile) and the ignore list.
 

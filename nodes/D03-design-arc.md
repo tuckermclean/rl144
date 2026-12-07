@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | none | M |
+| done | none | D08 | M |
 
 **Owns:** `docs/design/2026-*.md`, the dated design docs: the mercy-economy arc and the road-to-1.0 plan of record.
 

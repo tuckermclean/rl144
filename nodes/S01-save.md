@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | E01, E04, C02 | M01, M04, P02, P03 | M |
+| done | E01, E04, C02 | E05, E06, E07, E08, M01, M04, P02, P03, P06, S03 | M |
 
 **Owns:** `src/save.rs`, the save format, replay, the state hash and the ghost file format.
 

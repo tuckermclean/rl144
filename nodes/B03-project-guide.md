@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | B02 | M05 | S |
+| done | B02 | D08, E08, M05, P05, P06, S03, S04 | S |
 
 **Owns:** `CLAUDE.md`, the project guide (rules, verification, doctrine, status and history), which `AGENTS.md` links to.
 
